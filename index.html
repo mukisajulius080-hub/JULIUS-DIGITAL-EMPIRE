@@ -634,6 +634,7 @@ supabaseClient.auth.getSession().then(({data}) => {
   if (data.session) jdeOpenDashboard(data.session.user);
 });
 async function jdeOpenMarketplace() {
+alert("Marketplace function started!");
   const dashboard = document.getElementById("jdeDashboard");
 
   let panel = document.getElementById("jdeMarketplacePanel");
