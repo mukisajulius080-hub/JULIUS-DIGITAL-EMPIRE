@@ -656,9 +656,10 @@ alert("Marketplace function started!");
     .eq("is_active", true)
     .order("created_at", { ascending: false });
 
-  panel.innerHTML = "";
+  alert("Supabase query finished!");
+panel.innerHTML = "";
 
-  const heading = document.createElement("h2");
+ const heading = document.createElement("h2");
   heading.textContent = "JDE DIGITAL MARKETPLACE";
   panel.appendChild(heading);
 
