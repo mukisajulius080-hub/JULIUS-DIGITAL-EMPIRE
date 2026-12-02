@@ -422,7 +422,7 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
+console.log("JDE Supabase client:", supabaseClient);
 console.log("JDE CONNECT: Supabase initialized");
 async function jdeRegister() {
   const name = document.getElementById("jdeName").value.trim();
