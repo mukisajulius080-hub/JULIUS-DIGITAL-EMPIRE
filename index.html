@@ -551,7 +551,9 @@ async function jdeVerifyOtp() {
   <div style="background:#173d2b;padding:20px;border-radius:14px;">
     <h3>🛍️ DIGITAL MARKETPLACE</h3>
     <p>Discover and purchase digital products.</p>
-    <button onclick="alert('Marketplace coming soon!')">OPEN MARKETPLACE</button>
+    <button onclick="jdeOpenMarketplace()" style="padding:12px;background:#d4af37;color:#000;">
+  OPEN MARKETPLACE
+</button>
   </div>
 
   <div style="background:#49351b;padding:20px;border-radius:14px;">
@@ -629,5 +631,97 @@ async function jdeLogout() {
 supabaseClient.auth.getSession().then(({data}) => {
   if (data.session) jdeOpenDashboard(data.session.user);
 });
+async function jdeOpenMarketplace() {
+  const dashboard = document.getElementById("jdeDashboard");
+
+  let panel = document.getElementById("jdeMarketplacePanel");
+
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "jdeMarketplacePanel";
+    panel.style.cssText =
+      "background:#172033;color:white;padding:20px;margin:20px;border-radius:14px;";
+    dashboard.appendChild(panel);
+  }
+
+  panel.hidden = false;
+  panel.innerHTML = "<h2>JDE DIGITAL MARKETPLACE</h2><p>Loading products...</p>";
+
+  const { data: products, error } = await supabaseClient
+    .from("digital_products")
+    .select("id,product_name,description,price")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  panel.innerHTML = "";
+
+  const heading = document.createElement("h2");
+  heading.textContent = "JDE DIGITAL MARKETPLACE";
+  panel.appendChild(heading);
+
+  if (error) {
+    panel.append("Could not load products: " + error.message);
+    return;
+  }
+
+  if (!products || products.length === 0) {
+    panel.append("No products have been added to the marketplace yet.");
+    return;
+  }
+
+  products.forEach(product => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "background:#263449;padding:15px;margin:12px 0;border-radius:10px;";
+
+    const name = document.createElement("h3");
+    name.textContent = product.product_name;
+
+    const description = document.createElement("p");
+    description.textContent = product.description || "";
+
+    const price = document.createElement("p");
+    price.textContent = "UGX " + Number(product.price).toLocaleString();
+
+    const buy = document.createElement("button");
+    buy.textContent = "BUY WITH JDE WALLET";
+    buy.style.cssText =
+      "padding:12px;background:#d4af37;color:black;font-weight:bold;";
+
+    buy.onclick = async () => {
+      if (!confirm("Confirm purchase of " + product.product_name + "?")) return;
+
+      buy.disabled = true;
+      buy.textContent = "Processing...";
+
+      const { data, error } = await supabaseClient.rpc(
+        "purchase_digital_product",
+        { p_product_id: product.id }
+      );
+
+      if (error) {
+        alert(error.message);
+        buy.disabled = false;
+        buy.textContent = "BUY WITH JDE WALLET";
+        return;
+      }
+
+      alert("Purchase successful!");
+      const { data: profile } = await supabaseClient
+        .from("profiles")
+        .select("account_balance")
+        .eq("id", (await supabaseClient.auth.getUser()).data.user.id)
+        .single();
+
+      document.getElementById("jdeWalletBalance").textContent =
+        "UGX " + Number(profile?.account_balance || 0).toLocaleString();
+
+      buy.textContent = "PURCHASED";
+    };
+
+    card.append(name, description, price, buy);
+    panel.appendChild(card);
+  });
+}
 </script>
 </html>
